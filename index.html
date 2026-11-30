@@ -1,0 +1,1494 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caja Ramada</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a3577">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Staatliches&family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root {
+    --azul: #0a3577;
+    --azul-2: #123f8c;
+    --azul-3: #1c4a9c;
+    --blanco: #fdfbf6;
+    --crema: #f2ede0;
+    --marino-texto: #142549;
+    --marino-dim: #5a6c92;
+    --rojo: #d52b1e;
+    --rojo-fuerte: #b21f14;
+    --verde: #1c7c4c;
+    --borde-claro: rgba(253, 251, 246, 0.22);
+    --borde-oscuro: rgba(20, 37, 73, 0.14);
+    --sombra: rgba(10, 20, 45, 0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--azul); }
+  body {
+    color: var(--marino-texto);
+    font-family: "Work Sans", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  button, input { font-family: inherit; }
+
+  .marco { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 48px; display: flex; flex-direction: column; }
+  .cabecera { flex-shrink: 0; }
+  #vista-vender { display: flex; flex-direction: column; flex: 1; padding-bottom: 18vh; }
+  #vista-vender .separador-instagram-mesas { margin-top: auto; padding-top: 26px; margin-bottom: 4px; }
+
+  /* ---------- Pantallas de arranque (nombre de dispositivo / login) ---------- */
+  .pantalla-centrada {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 22px;
+    text-align: center;
+  }
+  .logo-arranque { color: var(--blanco); font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.7; margin-bottom: 6px; font-family: "Oswald", sans-serif; }
+  .titulo-arranque { font-family: "Staatliches", "Oswald", sans-serif; font-size: 2.4rem; color: var(--blanco); margin: 0 0 28px; }
+  .tarjeta-arranque {
+    background: var(--blanco);
+    border-radius: 20px;
+    padding: 26px 22px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 20px 50px var(--sombra);
+  }
+  .tarjeta-arranque label { display: block; font-family: "Oswald", sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.4px; color: var(--marino-dim); margin-bottom: 8px; text-align: left; }
+  .tarjeta-arranque input {
+    width: 100%;
+    border: 1.5px solid var(--borde-oscuro);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 4px;
+    background: var(--crema);
+    color: var(--marino-texto);
+  }
+  .tarjeta-arranque input[type="text"] { letter-spacing: normal; font-size: 1rem; text-align: left; }
+  .btn-primario {
+    width: 100%;
+    margin-top: 14px;
+    background: var(--rojo);
+    color: var(--blanco);
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-family: "Oswald", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .btn-primario:active { background: var(--rojo-fuerte); }
+  .btn-primario:disabled { background: #d8d2c2; color: #8a8370; cursor: not-allowed; }
+  .error-arranque { color: var(--rojo); font-size: 0.82rem; margin-top: 12px; min-height: 1.2em; }
+  .nota-arranque { color: var(--borde-claro); font-size: 0.74rem; margin-top: 18px; line-height: 1.5; }
+
+  /* ---------- App ---------- */
+  .cabecera { position: sticky; top: 0; z-index: 5; background: var(--azul); padding: 18px 18px 16px; }
+  .fila-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .marca-app { display: flex; align-items: center; gap: 10px; }
+  .titulo-app { font-family: "Caveat", cursive; font-weight: 700; font-size: 1.7rem; line-height: 1.05; margin: 0; color: var(--blanco); }
+  .titulo-app-linea2 { display: block; font-size: 0.72em; }
+  .banderita-chile-header { flex-shrink: 0; }
+  .avatar-fonda { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid var(--blanco); box-shadow: 0 4px 12px var(--sombra); }
+  .btn-menu { background: rgba(253, 251, 246, 0.12); border: 1px solid var(--borde-claro); color: var(--blanco); width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; position: relative; }
+  .menu-flotante { position: absolute; right: 18px; top: 60px; background: var(--blanco); border-radius: 12px; box-shadow: 0 8px 24px var(--sombra); overflow: hidden; z-index: 30; min-width: 200px; }
+  .menu-flotante button { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--marino-texto); padding: 12px 18px; font-size: 0.86rem; cursor: pointer; white-space: nowrap; }
+  .menu-flotante button:hover { background: var(--crema); }
+  .menu-flotante button.activo { color: var(--rojo); font-weight: 600; }
+
+  .pestanas { display: flex; gap: 6px; margin-top: 24px; }
+  .pestanas button { flex: 1; background: rgba(253,251,246,0.1); border: 1px solid var(--borde-claro); color: var(--blanco); padding: 9px 4px; border-radius: 10px; font-family: "Oswald", sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer; }
+  .pestanas button.activa { background: var(--blanco); color: var(--marino-texto); border-color: var(--blanco); }
+
+  .chip-total-label { font-family: "Oswald", sans-serif; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.6px; color: var(--marino-dim); }
+  .chip-total-valor { font-family: "Oswald", sans-serif; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--rojo); line-height: 1; }
+  .chip-total-sub { text-align: right; font-size: 0.74rem; color: var(--marino-dim); line-height: 1.5; }
+  .caja-venta-hoy { background: var(--blanco); border-radius: 16px; padding: 14px 18px; box-shadow: 0 10px 26px var(--sombra); display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .caja-venta-hoy .chip-total-valor { font-size: 1.7rem; }
+  .chip-total-sub b { color: var(--marino-texto); font-variant-numeric: tabular-nums; }
+
+  .seccion { padding: 18px 18px 4px; }
+  .titulo-seccion { font-family: "Oswald", sans-serif; font-size: 1.15rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; color: var(--blanco); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .titulo-seccion .pin { color: var(--rojo); font-size: 0.9em; }
+  .btn-refrescar { background: none; border: 1px solid var(--borde-claro); color: var(--borde-claro); border-radius: 8px; padding: 4px 9px; font-size: 0.7rem; cursor: pointer; }
+
+  .grilla-mesas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tarjeta-mesa { background: var(--blanco); border-radius: 14px; padding: 14px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform 0.12s ease; }
+  .tarjeta-mesa:active { transform: scale(0.95); }
+  .tarjeta-mesa.ocupada { background: var(--rojo); }
+  .num-mesa { font-family: "Oswald", sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--marino-texto); }
+  .tarjeta-mesa.ocupada .num-mesa { color: var(--blanco); }
+  .estado-mesa { font-size: 0.68rem; color: var(--marino-dim); }
+  .tarjeta-mesa.ocupada .estado-mesa { color: var(--blanco); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .btn-paso { width: 100%; margin-top: 14px; background: var(--blanco); border: 2px dashed var(--borde-claro); border-radius: 14px; padding: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; font-family: "Oswald", sans-serif; color: var(--marino-texto); font-size: 1rem; font-weight: 600; text-align: center; }
+  .btn-paso .icono-paso { font-size: 1.6rem; }
+  .btn-paso small { display: block; font-family: "Work Sans", sans-serif; font-weight: 400; color: var(--marino-dim); font-size: 0.74rem; }
+  .separador-instagram-mesas { margin-top: 32px; border-top: 1px dashed var(--borde-claro); }
+  .pastilla-instagram-mesas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 18px auto 0;
+    background: var(--rojo);
+    color: var(--blanco);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-family: "Oswald", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    box-shadow: 0 8px 20px var(--sombra);
+  }
+  .pastilla-instagram-mesas:active { background: var(--rojo-fuerte); }
+
+  .panel-blanco { background: var(--blanco); border-radius: 18px; margin: 14px 0 0; padding: 14px; }
+  .historial-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde-oscuro); font-size: 0.84rem; }
+  .historial-item:last-child { border-bottom: none; }
+  .historial-etiqueta { color: var(--marino-texto); }
+  .historial-hora { color: var(--marino-dim); font-size: 0.72rem; }
+  .historial-monto { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--rojo); flex-shrink: 0; }
+  .texto-vacio { color: var(--marino-dim); font-size: 0.85rem; padding: 6px 0; }
+  .fila-cierre { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--borde-oscuro); font-size: 0.86rem; }
+  .fila-cierre:last-child { border-bottom: none; }
+  .fila-cierre-monto { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--rojo); flex-shrink: 0; }
+  .fila-cierre-info { color: var(--marino-dim); font-size: 0.72rem; }
+  .fila-cierre.fila-resultado-final { border-top: 2px solid var(--marino-texto); border-bottom: none; padding-top: 12px; margin-top: 4px; }
+  .fila-cierre.fila-resultado-final .fila-cierre-monto { font-size: 1.1rem; color: var(--marino-texto); }
+
+  .interruptor-app { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .interruptor-app strong { display: block; font-size: 0.94rem; color: var(--marino-texto); }
+  .btn-interruptor { background: var(--rojo); color: var(--blanco); border: none; border-radius: 10px; padding: 10px 16px; font-family: "Oswald", sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .btn-interruptor.encender { background: var(--verde); }
+  .fila-dispositivo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde-oscuro); }
+  .fila-dispositivo:last-child { border-bottom: none; }
+  .fila-dispositivo-rol { font-family: "Oswald", sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--marino-dim); }
+  .fila-dispositivo-nombre { font-size: 0.9rem; color: var(--marino-texto); font-weight: 600; }
+  .fila-dispositivo-vacio { font-size: 0.84rem; color: var(--marino-dim); font-style: italic; }
+
+  .fila-ranking { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--borde-oscuro); }
+  .fila-ranking:last-child { border-bottom: none; }
+  .fila-ranking .icono-producto { font-size: 1.3rem; }
+  .fila-ranking .nombre { flex: 1; font-size: 0.86rem; }
+  .fila-ranking .cant { font-size: 0.74rem; color: var(--marino-dim); }
+  .fila-ranking .monto { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--rojo); }
+
+  /* Paneles inferiores */
+  .panel-fondo { position: fixed; inset: 0; background: rgba(6, 14, 34, 0.6); display: flex; align-items: flex-end; z-index: 20; }
+  .panel { background: var(--crema); width: 100%; max-width: 480px; margin: 0 auto; border-radius: 20px 20px 0 0; padding: 16px 16px 22px; max-height: 90vh; overflow-y: auto; }
+
+  /* Paneles a pantalla completa (mesa / venta al paso): tapan del todo la vista de atrás */
+  .panel-fondo.pantalla-completa { align-items: stretch; justify-content: stretch; padding: 0; }
+  .panel-fondo.pantalla-completa .panel { width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; margin: 0; padding: 18px 18px 90px; }
+  .panel-fondo.pantalla-completa.fondo-azul { background: var(--azul); }
+  .panel-fondo.pantalla-completa.fondo-azul .panel { background: var(--azul); }
+  .panel-fondo.pantalla-completa.fondo-azul .panel-titulo { color: var(--blanco); }
+  .panel-fondo.pantalla-completa.fondo-azul .panel-cabecera { position: relative; justify-content: center; }
+  .panel-fondo.pantalla-completa.fondo-azul .panel-cerrar { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .panel-fondo.pantalla-completa .panel.panel-exito { padding: 18px 18px 24px; display: flex; flex-direction: column; justify-content: center; }
+  .panel-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .panel-titulo { font-family: "Oswald", sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--marino-texto); }
+  .panel-cerrar { background: var(--blanco); border: none; color: var(--marino-texto); width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; line-height: 1; }
+
+  .galeria-productos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .tarjeta-producto { position: relative; background: var(--blanco); border-radius: 12px; padding: 10px 6px 8px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+  .tarjeta-producto.agotado { opacity: 0.4; cursor: not-allowed; }
+  .tarjeta-producto.en-carrito { border-color: var(--rojo); }
+  .icono-producto { font-size: 1.7rem; display: block; }
+  .nombre-producto { font-size: 0.82rem; font-weight: 600; color: var(--marino-texto); margin-top: 4px; display: block; line-height: 1.2; }
+  .precio-producto { font-size: 0.76rem; color: var(--rojo); font-weight: 700; font-variant-numeric: tabular-nums; display: block; }
+  .stock-producto { font-size: 0.64rem; color: var(--marino-dim); display: block; margin-top: 1px; }
+  .cant-producto { position: absolute; top: 5px; right: 5px; background: var(--rojo); color: var(--blanco); font-size: 0.7rem; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; line-height: 1; }
+
+  .titulo-pedido { font-family: "Oswald", sans-serif; font-size: 0.86rem; text-transform: uppercase; letter-spacing: 1px; color: var(--marino-dim); margin: 4px 0 8px; }
+  .lista-items { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+  .fila-item { display: flex; justify-content: space-between; align-items: center; background: var(--blanco); border-radius: 10px; padding: 9px 10px; }
+  .fila-item-nombre { font-size: 0.86rem; flex: 1; min-width: 0; }
+  .fila-item-controles { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn-stepper { background: var(--crema); border: none; width: 26px; height: 26px; border-radius: 7px; font-size: 0.95rem; cursor: pointer; color: var(--marino-texto); }
+  .cant-stepper { min-width: 16px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fila-item-monto { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--rojo); min-width: 58px; text-align: right; }
+
+  .subtotal-panel { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 12px; padding-top: 12px; border-top: 1px dashed var(--borde-oscuro); }
+  .subtotal-label { font-size: 0.78rem; color: var(--marino-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .subtotal-valor { font-family: "Oswald", sans-serif; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--marino-texto); }
+  .btn-cobrar { width: 100%; background: var(--rojo); color: var(--blanco); border: none; border-radius: 12px; padding: 14px; font-family: "Oswald", sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: 0.4px; cursor: pointer; }
+  .btn-cobrar:disabled { background: #d8d2c2; color: #8a8370; cursor: not-allowed; }
+
+  /* ---------- Botón flotante -> vista de detalle del pedido (forma de estrella) ---------- */
+  @keyframes latido-fab { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .fab-pedido {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 72px;
+    height: 72px;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    background: var(--blanco);
+    color: var(--rojo);
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    filter: drop-shadow(0 8px 14px var(--sombra));
+    cursor: pointer;
+    z-index: 26;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 8px;
+    animation: latido-fab 1.8s ease-in-out infinite;
+  }
+  .fab-pedido:active { animation: none; transform: scale(0.94); }
+  .fab-pedido.fab-deshabilitado { animation: none; opacity: 0.45; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .fab-pedido { animation: none; } }
+  .fab-badge {
+    color: var(--rojo);
+    font-family: "Oswald", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .fab-etiqueta {
+    position: fixed;
+    right: 96px;
+    bottom: 34px;
+    background: var(--blanco);
+    color: var(--marino-texto);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: "Oswald", sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    box-shadow: 0 6px 14px var(--sombra);
+    z-index: 26;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* ---------- Vista de detalle del pedido ---------- */
+  .vista-detalle { padding-bottom: 96px; }
+
+  .barra-detalle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: -18px -18px 18px;
+    padding: 14px 14px;
+    background: var(--azul);
+  }
+  .btn-circular-detalle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(253, 251, 246, 0.14);
+    border: 1px solid var(--borde-claro);
+    color: var(--blanco);
+    font-size: 1.05rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .barra-detalle-titulo {
+    font-family: "Oswald", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--blanco);
+    flex: 1;
+    text-align: center;
+  }
+  .barra-detalle-titulo .pin { color: var(--rojo); }
+
+  .caja-total-detalle {
+    position: relative;
+    background: var(--blanco);
+    border-radius: 16px;
+    box-shadow: 0 10px 26px var(--sombra);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .caja-total-detalle .chip-total-label { font-size: 0.72rem; }
+  .caja-total-detalle .chip-total-valor { font-size: 2.6rem; }
+  .vista-detalle .titulo-pedido { margin-top: 22px; color: var(--blanco); }
+  .vista-detalle .texto-vacio { color: var(--borde-claro); }
+
+  .fila-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .fila-item-precio-unit { font-size: 0.7rem; color: var(--marino-dim); font-variant-numeric: tabular-nums; }
+
+  .barra-cobrar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--crema);
+    box-shadow: 0 -10px 24px var(--sombra);
+    z-index: 24;
+  }
+  .barra-cobrar .btn-cobrar { max-width: 480px; margin: 0 auto; }
+
+  /* Confirmación / recibo */
+  .panel-exito { text-align: center; }
+  .panel-exito h3 { font-family: "Oswald", sans-serif; margin: 0 0 4px; color: var(--blanco); }
+  .panel-exito .monto-exito { font-family: "Oswald", sans-serif; font-size: 2rem; font-weight: 700; color: var(--rojo); font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+
+  /* Guirnalda de banderines, estilo fonda dieciochera: pegada al borde superior de la pantalla */
+  .banderines-exito {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin: -18px -18px 28px;
+    padding: 9px 0 0;
+    background: repeating-linear-gradient(to right, var(--borde-claro) 0 10px, transparent 10px 16px) top 0 center / 100% 2px no-repeat;
+  }
+  .banderin { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 15px solid var(--blanco); }
+  .banderin:nth-child(3n+2) { border-top-color: var(--rojo); }
+  .banderin:nth-child(3n) { border-top-color: var(--blanco); filter: drop-shadow(0 1px 0 var(--borde-oscuro)); }
+
+  .avatar-exito { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--blanco); box-shadow: 0 6px 16px var(--sombra); margin-bottom: 12px; }
+
+  .fonda-nombre { font-family: "Caveat", cursive; font-weight: 700; font-size: 1.8rem; line-height: 1.15; color: var(--blanco); margin: 0; transform: rotate(-1.5deg); }
+  .fonda-nombre span { color: var(--rojo); }
+
+  .bloque-resultado { margin: 36px 0 32px; }
+  .marca-exito-badge { width: 66px; height: 66px; border-radius: 50%; background: var(--blanco); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 10px 22px var(--sombra); }
+
+  .bloque-botones-exito { display: flex; flex-direction: column; gap: 10px; }
+  .bloque-botones-exito .btn-secundario { margin-top: 0; }
+  .btn-secundario { width: 100%; background: var(--blanco); color: var(--marino-texto); border: 1.5px solid var(--borde-oscuro); border-radius: 12px; padding: 13px; font-family: "Oswald", sans-serif; font-weight: 600; cursor: pointer; margin-top: 10px; }
+
+  /* Panel productos (admin) */
+  .fila-producto-admin { display: flex; align-items: center; gap: 10px; background: var(--blanco); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .fila-producto-admin .icono-producto { font-size: 1.4rem; flex-shrink: 0; }
+  .info-producto-admin { flex: 1; min-width: 0; }
+  .info-producto-admin strong { display: block; font-size: 0.88rem; }
+  .info-producto-admin span { font-size: 0.72rem; color: var(--marino-dim); }
+  .acciones-producto-admin { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-icono-admin { background: var(--crema); border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .form-producto { background: var(--blanco); border-radius: 12px; padding: 14px; margin-top: 4px; }
+  .form-producto h3 { margin: 0 0 10px; font-family: "Oswald", sans-serif; font-size: 0.95rem; }
+  .fila-campos { display: flex; gap: 8px; margin-bottom: 8px; }
+  .form-producto input { width: 100%; border: 1px solid var(--borde-oscuro); border-radius: 8px; padding: 10px; font-size: 0.9rem; font-family: inherit; background: var(--crema); }
+  .campo-icono { max-width: 60px; text-align: center; font-size: 1.2rem; }
+  .btn-guardar-producto { width: 100%; background: var(--azul); color: var(--blanco); border: none; border-radius: 10px; padding: 12px; font-family: "Oswald", sans-serif; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  .btn-cancelar-producto { width: 100%; background: none; border: none; color: var(--marino-dim); padding: 8px; font-size: 0.8rem; cursor: pointer; }
+
+  :focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+
+  /* Recibo imprimible */
+  #recibo-impresion { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #recibo-impresion, #recibo-impresion * { visibility: visible; }
+    #recibo-impresion { display: block; position: absolute; top: 0; left: 0; width: 100%; padding: 10px; font-family: "Courier New", monospace; color: #000; }
+    .linea-recibo { display: flex; justify-content: space-between; font-size: 12px; margin: 2px 0; }
+    .recibo-separador { border-top: 1px dashed #000; margin: 6px 0; }
+  }
+
+  @media (min-width: 900px) {
+    .marco { max-width: 1180px; padding: 0 28px 56px; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); column-gap: 28px; }
+    .cabecera { grid-column: 1 / -1; border-radius: 0 0 22px 22px; padding: 24px 4px 20px; margin: 0 -4px; }
+    .fila-cabecera, .pestanas { max-width: 1180px; margin-left: auto; margin-right: auto; }
+    .pestanas { max-width: none; }
+    .seccion-mesas { grid-column: 1; grid-row: 2; padding: 22px 0 4px; }
+    .seccion-historial { grid-column: 2; grid-row: 2; padding: 22px 0 4px; position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; }
+    .grilla-mesas { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    .tarjeta-mesa:hover { transform: translateY(-2px); box-shadow: 0 10px 22px var(--sombra); }
+    .panel-fondo { align-items: center; justify-content: center; padding: 32px; }
+    .panel { border-radius: 20px; max-width: 460px; box-shadow: 0 30px 70px var(--sombra); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Paso 0: nombre del dispositivo (una sola vez por aparato) ===== -->
+<div class="pantalla-centrada" id="pantalla-dispositivo" hidden>
+  <div class="logo-arranque">★ Caja Ramada ★</div>
+  <h1 class="titulo-arranque">Configurar este<br>dispositivo</h1>
+  <div class="tarjeta-arranque">
+    <label for="campo-nombre-dispositivo">¿Cómo se llama este aparato?</label>
+    <input type="text" id="campo-nombre-dispositivo" placeholder="Ej: Celular de la caja" maxlength="40">
+    <button class="btn-primario" id="btn-guardar-dispositivo">Continuar</button>
+    <div class="error-arranque" id="error-dispositivo"></div>
+  </div>
+  <p class="nota-arranque">Este nombre sirve para identificar el aparato — el acceso que uses aquí quedará activado en este mismo teléfono. Se guarda una sola vez.</p>
+</div>
+
+<!-- ===== Paso 1: login por PIN ===== -->
+<div class="pantalla-centrada" id="pantalla-login" hidden>
+  <div class="logo-arranque">★ Caja Ramada ★</div>
+  <h1 class="titulo-arranque">Ingresar</h1>
+  <div class="tarjeta-arranque">
+    <label for="campo-pin">PIN de acceso</label>
+    <input type="password" id="campo-pin" inputmode="numeric" maxlength="8" placeholder="····" autocomplete="off">
+    <button class="btn-primario" id="btn-ingresar">Ingresar</button>
+    <div class="error-arranque" id="error-login"></div>
+  </div>
+  <p class="nota-arranque" id="nota-dispositivo-actual"></p>
+</div>
+
+<!-- ===== App ===== -->
+<div id="app" hidden>
+  <div class="marco">
+    <div class="cabecera">
+      <div class="fila-cabecera">
+        <div class="marca-app">
+          <img class="avatar-fonda" id="avatar-header" alt="Luz y Gamu" src="data:image/jpeg;base64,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" />
+          <h1 class="titulo-app">Fonda<br><span class="titulo-app-linea2">“El Bar de la Luz y El Gamu”</span></h1>
+        </div>
+        <button class="btn-menu" id="btn-menu" aria-label="Más opciones">⋯</button>
+      </div>
+      <div class="menu-flotante" id="menu-flotante" hidden></div>
+      <div class="pestanas" id="pestanas" hidden></div>
+    </div>
+
+    <!-- Vista: vender (cajero / admin) -->
+    <div class="seccion seccion-mesas" id="vista-vender" hidden>
+      <h2 class="titulo-seccion"><span><span class="pin">★</span> Mesas</span></h2>
+      <div class="grilla-mesas" id="grilla-mesas"></div>
+      <button class="btn-paso" id="btn-abrir-paso">
+        <span class="icono-paso">🥟</span>
+        <span>Venta al paso<small>Para quien compra y se va</small></span>
+      </button>
+      <div class="separador-instagram-mesas"></div>
+      <a class="pastilla-instagram-mesas" href="https://www.instagram.com/bardelaluzyelgamu" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="#fdfbf6" stroke-width="2">
+          <rect x="2" y="2" width="20" height="20" rx="6"/>
+          <circle cx="12" cy="12" r="5"/>
+          <circle cx="17.3" cy="6.7" r="1.1" fill="#fdfbf6" stroke="none"/>
+        </svg>
+        <span>Instagram de la fonda</span>
+      </a>
+    </div>
+
+    <!-- Vista: métricas (solo admin) -->
+    <div class="seccion seccion-historial" id="vista-metricas" hidden>
+      <h2 class="titulo-seccion"><span><span class="pin">★</span> Venta de hoy</span></h2>
+      <div class="caja-venta-hoy">
+        <div>
+          <div class="chip-total-label">Hoy</div>
+          <div class="chip-total-valor" id="valor-hoy">$0</div>
+        </div>
+        <div class="chip-total-sub" id="desglose-hoy">0 ventas<br>Utilidad: <b>$0</b></div>
+      </div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Total acumulado del evento</span></h2>
+      <div class="caja-venta-hoy">
+        <div>
+          <div class="chip-total-label">Evento</div>
+          <div class="chip-total-valor" id="valor-total">$0</div>
+        </div>
+        <div class="chip-total-sub" id="desglose-total">0 ventas<br>Utilidad: <b>$0</b></div>
+      </div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px">
+        <span><span class="pin">★</span> Más vendidos (evento)</span>
+        <button class="btn-refrescar" id="btn-refrescar-metricas">↻ Actualizar</button>
+      </h2>
+      <div class="panel-blanco" id="lista-ranking"></div>
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Historial completo</span></h2>
+      <div class="panel-blanco" id="lista-historial"></div>
+    </div>
+
+    <!-- Vista: cierre del evento (solo admin) -->
+    <div class="seccion seccion-historial" id="vista-cierre" hidden>
+      <h2 class="titulo-seccion"><span><span class="pin">★</span> Gastos del evento</span></h2>
+      <div class="panel-blanco">
+        <div class="fila-campos">
+          <input type="text" id="campo-gasto-descripcion" placeholder="Ej: Hielo, gas, transporte">
+          <input type="number" id="campo-gasto-monto" placeholder="Monto $" inputmode="numeric" style="max-width:120px">
+        </div>
+        <button class="btn-guardar-producto" id="btn-guardar-gasto">+ Agregar gasto</button>
+      </div>
+      <div class="panel-blanco" id="lista-gastos" style="margin-top:10px"></div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Estado de resultados</span></h2>
+      <div class="panel-blanco" id="estado-resultados"></div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Inventario no vendido</span></h2>
+      <div class="panel-blanco" id="inventario-restante"></div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Balance general</span></h2>
+      <div class="panel-blanco" id="balance-general"></div>
+    </div>
+
+    <!-- Vista: dispositivos (solo propietario) -->
+    <div class="seccion seccion-historial" id="vista-dispositivos" hidden>
+      <h2 class="titulo-seccion"><span><span class="pin">★</span> Acceso general</span></h2>
+      <div class="panel-blanco interruptor-app">
+        <div>
+          <strong id="interruptor-app-estado">Acceso activado</strong>
+          <div class="fila-cierre-info" id="interruptor-app-detalle">El admin y el cajero pueden entrar con normalidad.</div>
+        </div>
+        <button class="btn-interruptor" id="btn-interruptor-app">Desactivar</button>
+      </div>
+
+      <h2 class="titulo-seccion" style="margin-top:18px"><span><span class="pin">★</span> Dispositivos activados</span></h2>
+      <div class="panel-blanco" id="lista-dispositivos"></div>
+      <p class="fila-cierre-info" style="margin-top:10px;text-align:center">No se muestra información de ventas ni del negocio — solo qué teléfono tiene activado cada acceso.</p>
+    </div>
+
+    <!-- Vista: productos (solo admin) -->
+    <div class="seccion seccion-mesas" id="vista-productos" hidden>
+      <h2 class="titulo-seccion"><span><span class="pin">★</span> Productos e inventario</span></h2>
+      <div class="form-producto">
+        <h3 id="titulo-form-producto">Nuevo producto</h3>
+        <div class="fila-campos">
+          <input type="text" id="campo-p-icono" class="campo-icono" placeholder="🥟" maxlength="4">
+          <input type="text" id="campo-p-nombre" placeholder="Nombre del producto">
+        </div>
+        <div class="fila-campos">
+          <input type="number" id="campo-p-costo" placeholder="Costo $" inputmode="numeric">
+          <input type="number" id="campo-p-precio" placeholder="Venta $" inputmode="numeric">
+          <input type="number" id="campo-p-stock" placeholder="Stock hoy" inputmode="numeric">
+        </div>
+        <button class="btn-guardar-producto" id="btn-guardar-producto">+ Agregar producto</button>
+        <button class="btn-cancelar-producto" id="btn-cancelar-producto" hidden>Cancelar edición</button>
+      </div>
+      <div id="lista-productos-admin" style="margin-top:18px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel: mesa -->
+<div class="panel-fondo pantalla-completa fondo-azul" id="panel-mesa-fondo" hidden>
+  <div class="panel">
+    <div class="panel-cabecera" id="mesa-cabecera">
+      <span class="panel-titulo" id="panel-mesa-titulo">Mesa 1</span>
+      <button class="panel-cerrar" id="cerrar-panel-mesa" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="mesa-vista-galeria">
+      <div class="galeria-productos" id="galeria-mesa"></div>
+    </div>
+
+    <div id="mesa-vista-detalle" class="vista-detalle" hidden>
+      <div class="barra-detalle">
+        <button class="btn-circular-detalle" id="btn-volver-mesa" aria-label="Seguir agregando productos">←</button>
+        <span class="barra-detalle-titulo"><span class="pin">★</span> <span id="insignia-mesa">Mesa 1</span></span>
+        <button class="btn-circular-detalle" id="cerrar-detalle-mesa" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="caja-total-detalle">
+        <div class="chip-total-label">Total del pedido</div>
+        <div class="chip-total-valor" id="detalle-total-mesa">$0</div>
+      </div>
+      <div class="titulo-pedido">Detalle del pedido</div>
+      <div class="lista-items" id="lista-items-mesa"></div>
+      <div class="barra-cobrar"><button class="btn-cobrar" id="btn-cobrar-mesa">💰 Cobrar y liberar mesa</button></div>
+    </div>
+  </div>
+  <span class="fab-etiqueta" id="fab-mesa-etiqueta">Ver pedido</span>
+  <button class="fab-pedido" id="fab-mesa" aria-label="Ver detalle del pedido"><span class="fab-badge" id="fab-mesa-badge">0</span></button>
+</div>
+
+<!-- Panel: al paso -->
+<div class="panel-fondo pantalla-completa fondo-azul" id="panel-paso-fondo" hidden>
+  <div class="panel">
+    <div class="panel-cabecera" id="paso-cabecera">
+      <span class="panel-titulo">🥟 Venta al paso</span>
+      <button class="panel-cerrar" id="cerrar-panel-paso" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="paso-vista-galeria">
+      <div class="galeria-productos" id="galeria-paso"></div>
+    </div>
+
+    <div id="paso-vista-detalle" class="vista-detalle" hidden>
+      <div class="barra-detalle">
+        <button class="btn-circular-detalle" id="btn-volver-paso" aria-label="Seguir agregando productos">←</button>
+        <span class="barra-detalle-titulo"><span class="pin">★</span> Al paso</span>
+        <button class="btn-circular-detalle" id="cerrar-detalle-paso" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="caja-total-detalle">
+        <div class="chip-total-label">Total del pedido</div>
+        <div class="chip-total-valor" id="detalle-total-paso">$0</div>
+      </div>
+      <div class="titulo-pedido">Detalle del pedido</div>
+      <div class="lista-items" id="lista-items-paso"></div>
+      <div class="barra-cobrar"><button class="btn-cobrar" id="btn-registrar-paso">✅ Registrar venta</button></div>
+    </div>
+  </div>
+  <span class="fab-etiqueta" id="fab-paso-etiqueta">Ver pedido</span>
+  <button class="fab-pedido" id="fab-paso" aria-label="Ver detalle del pedido"><span class="fab-badge" id="fab-paso-badge">0</span></button>
+</div>
+
+<!-- Panel: venta exitosa / recibo -->
+<div class="panel-fondo pantalla-completa fondo-azul" id="panel-exito-fondo" hidden>
+  <div class="panel panel-exito">
+    <div class="banderines-exito" aria-hidden="true">
+      <span class="banderin"></span><span class="banderin"></span><span class="banderin"></span>
+      <span class="banderin"></span><span class="banderin"></span><span class="banderin"></span>
+      <span class="banderin"></span>
+    </div>
+
+    <img class="avatar-exito" id="avatar-exito" alt="Luz y Gamu" src="" />
+    <script>document.getElementById('avatar-exito').src = document.getElementById('avatar-header').src;</script>
+
+    <p class="fonda-nombre">Fonda<br><span>“El Bar de la Luz y El Gamu”</span></p>
+
+    <div class="bloque-resultado">
+      <div class="marca-exito-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0a3577" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,13 9,18 20,6"></polyline></svg>
+      </div>
+      <h3>Venta registrada</h3>
+      <div class="monto-exito" id="monto-exito">$0</div>
+    </div>
+
+    <div class="bloque-botones-exito">
+      <button class="btn-cobrar" id="btn-imprimir-rawbt">🖨️ Imprimir (RawBT)</button>
+      <button class="btn-secundario" id="btn-imprimir-recibo">Imprimir con el navegador</button>
+      <button class="btn-secundario" id="btn-cerrar-exito">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="recibo-impresion">
+  <div style="text-align:center;font-weight:bold;">★ CAJA RAMADA ★</div>
+  <div style="text-align:center;font-size:11px;">Fonda "El Bar de la Luz y El Gamu"</div>
+  <div class="recibo-separador"></div>
+  <div id="recibo-lineas"></div>
+  <div class="recibo-separador"></div>
+  <div class="linea-recibo"><span>TOTAL</span><span id="recibo-total"></span></div>
+  <div class="recibo-separador"></div>
+  <div style="font-size:11px;text-align:center;" id="recibo-pie"></div>
+  <div style="font-size:11px;text-align:center;margin-top:4px;">¡Gracias por tu visita!<br>IG: @bardelaluzyelgamu</div>
+</div>
+
+<script>
+(function () {
+  var SUPABASE_URL = 'https://qmrrxcqigvbdarpsmrby.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcnJ4Y3FpZ3ZiZGFycHNtcmJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMTkxNTYsImV4cCI6MjEwMzY5NTE1Nn0.Ck-5NwDMS4ieljvjvlj21e6gqh4BDBKFd10oqJ7sFP0';
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var CLAVE_SESION = 'ramada_sesion';
+  var CLAVE_DEVICE_ID = 'ramada_device_id';
+  var CLAVE_DEVICE_NOMBRE = 'ramada_device_nombre';
+
+  var sesion = null;
+  var productos = [];
+  var mesaAbiertaNumero = null;
+  var itemsMesaAbierta = [];
+  var carritoPaso = null;
+  var productoEditandoId = null;
+  var vistaActual = 'vender';
+  var ultimaVenta = null;
+
+  // ---------- utilidades ----------
+  function formatoMoneda(n) { return '$' + Math.round(n).toLocaleString('es-CL'); }
+  function escapeHtml(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function horaAhora(iso) { return new Date(iso || Date.now()).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); }
+  function obtenerDeviceId() {
+    var id = localStorage.getItem(CLAVE_DEVICE_ID);
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()); localStorage.setItem(CLAVE_DEVICE_ID, id); }
+    return id;
+  }
+  function guardarSesion(s) { sesion = s; localStorage.setItem(CLAVE_SESION, JSON.stringify(s)); }
+  function cargarSesionGuardada() { try { return JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch (e) { return null; } }
+  function cerrarSesion() { sesion = null; localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem('ramada_pin_propietario'); detenerRevisionPeriodica(); mostrarLogin(); }
+
+  // ---------- vigilancia del acceso (interruptor del dueño / liberar dispositivo) ----------
+  var intervaloRevisionAcceso = null;
+
+  function validarSesionActual(callback) {
+    if (!sesion) { callback(true); return; }
+    var deviceId = localStorage.getItem(CLAVE_DEVICE_ID);
+    db.rpc('ramada_validar_sesion', { p_perfil_id: sesion.id, p_device_id: deviceId }).then(function (res) {
+      if (res.error) { callback(true); return; }
+      callback(res.data.valido, res.data.motivo);
+    }).catch(function () { callback(true); });
+  }
+
+  function iniciarRevisionPeriodica() {
+    if (intervaloRevisionAcceso) return;
+    intervaloRevisionAcceso = setInterval(function () {
+      validarSesionActual(function (valida, motivo) {
+        if (!valida) cerrarSesionForzada(motivo);
+      });
+    }, 3 * 60 * 1000);
+  }
+
+  function detenerRevisionPeriodica() {
+    if (intervaloRevisionAcceso) { clearInterval(intervaloRevisionAcceso); intervaloRevisionAcceso = null; }
+  }
+
+  function cerrarSesionForzada(motivo) {
+    var mensaje = motivo === 'APP_DESACTIVADA'
+      ? 'El dueño desactivó el acceso temporalmente. Espera a que lo reactive.'
+      : motivo === 'DISPOSITIVO_LIBERADO'
+      ? 'El dueño liberó este dispositivo. Vuelve a ingresar el PIN para activarlo de nuevo.'
+      : 'Tu acceso ya no es válido en este dispositivo.';
+    sesion = null;
+    localStorage.removeItem(CLAVE_SESION);
+    sessionStorage.removeItem('ramada_pin_propietario');
+    detenerRevisionPeriodica();
+    mostrarLogin();
+    document.getElementById('error-login').textContent = mensaje;
+  }
+
+  // ---------- arranque ----------
+  function iniciar() {
+    var nombreDispositivo = localStorage.getItem(CLAVE_DEVICE_NOMBRE);
+    if (!nombreDispositivo) { mostrarPantallaDispositivo(); return; }
+    var sesionGuardada = cargarSesionGuardada();
+    if (sesionGuardada && sesionGuardada.id) {
+      sesion = sesionGuardada;
+      validarSesionActual(function (valida, motivo) {
+        if (valida) { entrarApp(); iniciarRevisionPeriodica(); }
+        else { cerrarSesionForzada(motivo); }
+      });
+      return;
+    }
+    mostrarLogin();
+  }
+
+  function mostrarPantallaDispositivo() {
+    document.getElementById('pantalla-dispositivo').hidden = false;
+    document.getElementById('pantalla-login').hidden = true;
+    document.getElementById('app').hidden = true;
+  }
+  function mostrarLogin() {
+    document.getElementById('pantalla-dispositivo').hidden = true;
+    document.getElementById('pantalla-login').hidden = false;
+    document.getElementById('app').hidden = true;
+    var nombreDispositivo = localStorage.getItem(CLAVE_DEVICE_NOMBRE) || '';
+    document.getElementById('nota-dispositivo-actual').textContent = 'Este dispositivo está identificado como: "' + nombreDispositivo + '"';
+    document.getElementById('campo-pin').value = '';
+    document.getElementById('error-login').textContent = '';
+    setTimeout(function () { document.getElementById('campo-pin').focus(); }, 50);
+  }
+
+  document.getElementById('btn-guardar-dispositivo').onclick = function () {
+    var nombre = document.getElementById('campo-nombre-dispositivo').value.trim();
+    if (!nombre) { document.getElementById('error-dispositivo').textContent = 'Ponle un nombre a este dispositivo.'; return; }
+    localStorage.setItem(CLAVE_DEVICE_NOMBRE, nombre);
+    mostrarLogin();
+  };
+
+  document.getElementById('btn-ingresar').onclick = intentarLogin;
+  document.getElementById('campo-pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') intentarLogin(); });
+
+  function intentarLogin() {
+    var pin = document.getElementById('campo-pin').value.trim();
+    var errorEl = document.getElementById('error-login');
+    errorEl.textContent = '';
+    if (!pin) { errorEl.textContent = 'Ingresa tu PIN.'; return; }
+    var boton = document.getElementById('btn-ingresar');
+    boton.disabled = true; boton.textContent = 'Verificando…';
+    var deviceId = obtenerDeviceId();
+    var deviceNombre = localStorage.getItem(CLAVE_DEVICE_NOMBRE);
+    db.rpc('ramada_iniciar_sesion', { p_pin: pin, p_device_id: deviceId, p_device_nombre: deviceNombre })
+      .then(function (res) {
+        boton.disabled = false; boton.textContent = 'Ingresar';
+        if (res.error) {
+          var msg = res.error.message || '';
+          if (msg.indexOf('ACCESO_BLOQUEADO') !== -1) {
+            errorEl.textContent = 'Este acceso ya está activado en otro dispositivo (' + msg.split('(')[1].replace(')', '') + '). No se puede usar aquí.';
+          } else if (msg.indexOf('APP_DESACTIVADA') !== -1) {
+            errorEl.textContent = 'El acceso está desactivado temporalmente por el dueño de la app.';
+          } else {
+            errorEl.textContent = 'PIN incorrecto.';
+          }
+          return;
+        }
+        guardarSesion(res.data);
+        entrarApp();
+        iniciarRevisionPeriodica();
+      })
+      .catch(function () {
+        boton.disabled = false; boton.textContent = 'Ingresar';
+        errorEl.textContent = 'No se pudo conectar. Revisa tu internet e intenta de nuevo.';
+      });
+  }
+
+  // ---------- entrada a la app ----------
+  function entrarApp() {
+    document.getElementById('pantalla-dispositivo').hidden = true;
+    document.getElementById('pantalla-login').hidden = true;
+    document.getElementById('app').hidden = false;
+    construirMenu();
+    construirPestanas();
+    cargarProductos().then(function () {
+      cambiarVista('vender');
+    }).catch(function () {
+      cambiarVista('vender');
+    });
+  }
+
+  function construirMenu() {
+    var menu = document.getElementById('menu-flotante');
+    var html = '';
+    if (sesion.rol === 'admin' || sesion.rol === 'cajero' || sesion.rol === 'propietario') {
+      html += '<button id="op-liberar-dispositivo">📱 Liberar este dispositivo</button>';
+    }
+    if (sesion.rol === 'admin' || sesion.rol === 'propietario') {
+      html += '<button id="op-reiniciar-dia">🔄 Liberar mesas</button>';
+    }
+    html += '<button id="op-instagram">📷 Instagram de la fonda</button>';
+    html += '<button id="op-cerrar-sesion">🚪 Cerrar sesión</button>';
+    menu.innerHTML = html;
+    var btnLiberar = document.getElementById('op-liberar-dispositivo');
+    if (btnLiberar) btnLiberar.onclick = function () { menu.hidden = true; liberarDispositivo(); };
+    var btnReiniciar = document.getElementById('op-reiniciar-dia');
+    if (btnReiniciar) btnReiniciar.onclick = function () { menu.hidden = true; reiniciarDia(); };
+    document.getElementById('op-instagram').onclick = function () { menu.hidden = true; window.open('https://www.instagram.com/bardelaluzyelgamu', '_blank', 'noopener'); };
+    document.getElementById('op-cerrar-sesion').onclick = function () { menu.hidden = true; cerrarSesion(); };
+  }
+
+  document.getElementById('btn-menu').onclick = function (e) {
+    e.stopPropagation();
+    var menu = document.getElementById('menu-flotante');
+    menu.hidden = !menu.hidden;
+  };
+  document.addEventListener('click', function () { document.getElementById('menu-flotante').hidden = true; });
+
+  function construirPestanas() {
+    var cont = document.getElementById('pestanas');
+    var pestañasDisponibles = [];
+    var esDueno = sesion.rol === 'propietario';
+    if (esDueno || sesion.rol === 'admin' || sesion.rol === 'cajero') pestañasDisponibles.push({ id: 'vender', etiqueta: '🧾 Vender' });
+    if (esDueno || sesion.rol === 'admin') pestañasDisponibles.push({ id: 'metricas', etiqueta: '📊 Reportes' });
+    if (esDueno || sesion.rol === 'admin') pestañasDisponibles.push({ id: 'productos', etiqueta: '🛠️ Productos' });
+    if (esDueno || sesion.rol === 'admin') pestañasDisponibles.push({ id: 'cierre', etiqueta: '📑 Cierre' });
+    if (esDueno) pestañasDisponibles.push({ id: 'dispositivos', etiqueta: '🔐 Dispositivos' });
+
+    if (pestañasDisponibles.length <= 1) { cont.hidden = true; cont.innerHTML = ''; return; }
+    cont.hidden = false;
+    cont.innerHTML = pestañasDisponibles.map(function (p) {
+      return '<button data-vista="' + p.id + '">' + p.etiqueta + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(cont.querySelectorAll('button'), function (btn) {
+      btn.onclick = function () { cambiarVista(btn.dataset.vista); };
+    });
+  }
+
+  function cambiarVista(vista) {
+    vistaActual = vista;
+    document.getElementById('vista-vender').hidden = vista !== 'vender';
+    document.getElementById('vista-metricas').hidden = vista !== 'metricas';
+    document.getElementById('vista-productos').hidden = vista !== 'productos';
+    document.getElementById('vista-cierre').hidden = vista !== 'cierre';
+    document.getElementById('vista-dispositivos').hidden = vista !== 'dispositivos';
+    var botones = document.querySelectorAll('#pestanas button');
+    Array.prototype.forEach.call(botones, function (b) { b.classList.toggle('activa', b.dataset.vista === vista); });
+    if (vista === 'vender') cargarMesas();
+    if (vista === 'metricas') cargarMetricas();
+    if (vista === 'dispositivos') cargarDispositivos();
+    if (vista === 'productos') cargarProductosAdmin();
+    if (vista === 'cierre') cargarCierre();
+  }
+
+  // ---------- productos ----------
+  function cargarProductos() {
+    return db.from('ramada_productos').select('*').eq('activo', true).order('id').then(function (res) {
+      if (res.error) { console.error(res.error); return; }
+      productos = res.data || [];
+      if (vistaActual === 'productos') renderProductosAdmin();
+      if (mesaAbiertaNumero !== null) renderGaleria('galeria-mesa', itemsMesaAbierta);
+      if (carritoPaso !== null) renderGaleria('galeria-paso', carritoPaso);
+    });
+  }
+  function producto(id) { return productos.find(function (p) { return p.id === id; }); }
+
+  // ---------- mesas ----------
+  function cargarMesas() {
+    return db.from('ramada_mesas').select('*').order('numero').then(function (res) {
+      if (res.error) { console.error(res.error); return; }
+      var grilla = document.getElementById('grilla-mesas');
+      grilla.innerHTML = '';
+      (res.data || []).forEach(function (mesa) {
+        var items = mesa.items || [];
+        var sub = subtotalItemsLocal(items);
+        var ocupada = items.some(function (it) { return it.cantidad > 0; });
+        var div = document.createElement('div');
+        div.className = 'tarjeta-mesa' + (ocupada ? ' ocupada' : '');
+        div.innerHTML = '<span class="num-mesa">' + mesa.numero + '</span><span class="estado-mesa">' + (ocupada ? formatoMoneda(sub) : 'Libre') + '</span>';
+        div.onclick = function () { abrirMesa(mesa.numero, items); };
+        grilla.appendChild(div);
+      });
+    });
+  }
+  function subtotalItemsLocal(items) {
+    return (items || []).reduce(function (s, it) {
+      var p = producto(it.productoId);
+      return s + (p ? p.precio * it.cantidad : 0);
+    }, 0);
+  }
+
+  function mostrarSubvista(prefijo, cual) {
+    document.getElementById(prefijo + '-vista-galeria').hidden = cual !== 'galeria';
+    document.getElementById(prefijo + '-vista-detalle').hidden = cual !== 'detalle';
+    document.getElementById('fab-' + prefijo).hidden = cual !== 'galeria';
+    document.getElementById('fab-' + prefijo + '-etiqueta').hidden = cual !== 'galeria';
+    document.getElementById(prefijo + '-cabecera').hidden = cual === 'detalle';
+  }
+
+  function abrirMesa(numero, items) {
+    mesaAbiertaNumero = numero; carritoPaso = null;
+    itemsMesaAbierta = (items || []).map(function (it) { return { productoId: it.productoId, cantidad: it.cantidad }; });
+    document.getElementById('panel-mesa-titulo').textContent = 'Mesa ' + numero;
+    document.getElementById('insignia-mesa').textContent = 'Mesa ' + numero;
+    mostrarSubvista('mesa', 'galeria');
+    renderPanelVenta();
+    document.getElementById('panel-mesa-fondo').hidden = false;
+  }
+  function cerrarPanelMesa() { document.getElementById('panel-mesa-fondo').hidden = true; mesaAbiertaNumero = null; itemsMesaAbierta = []; cargarMesas(); }
+  document.getElementById('cerrar-panel-mesa').onclick = cerrarPanelMesa;
+  document.getElementById('panel-mesa-fondo').addEventListener('click', function (e) { if (e.target === this) cerrarPanelMesa(); });
+  document.getElementById('fab-mesa').onclick = function () { if (contarItems(itemsMesaAbierta) === 0) return; mostrarSubvista('mesa', 'detalle'); };
+  document.getElementById('btn-volver-mesa').onclick = function () { mostrarSubvista('mesa', 'galeria'); };
+  document.getElementById('cerrar-detalle-mesa').onclick = cerrarPanelMesa;
+
+  var promesaGuardadoMesa = Promise.resolve();
+  function guardarItemsMesaEnServidor() {
+    if (mesaAbiertaNumero === null) return;
+    var numero = mesaAbiertaNumero;
+    var snapshot = itemsMesaAbierta.slice();
+    promesaGuardadoMesa = promesaGuardadoMesa.then(function () {
+      return db.from('ramada_mesas').update({ items: snapshot, actualizado_en: new Date().toISOString() }).eq('numero', numero);
+    });
+  }
+
+  // ---------- al paso ----------
+  function abrirPaso() {
+    mesaAbiertaNumero = null; carritoPaso = [];
+    mostrarSubvista('paso', 'galeria');
+    renderPanelVenta();
+    document.getElementById('panel-paso-fondo').hidden = false;
+  }
+  function cerrarPanelPaso() { document.getElementById('panel-paso-fondo').hidden = true; carritoPaso = null; }
+  document.getElementById('btn-abrir-paso').onclick = abrirPaso;
+  document.getElementById('cerrar-panel-paso').onclick = cerrarPanelPaso;
+  document.getElementById('panel-paso-fondo').addEventListener('click', function (e) { if (e.target === this) cerrarPanelPaso(); });
+  document.getElementById('fab-paso').onclick = function () { if (contarItems(carritoPaso || []) === 0) return; mostrarSubvista('paso', 'detalle'); };
+  document.getElementById('btn-volver-paso').onclick = function () { mostrarSubvista('paso', 'galeria'); };
+  document.getElementById('cerrar-detalle-paso').onclick = cerrarPanelPaso;
+
+  // ---------- galería / pedido compartidos ----------
+  function itemsActuales() { if (mesaAbiertaNumero !== null) return itemsMesaAbierta; if (carritoPaso !== null) return carritoPaso; return []; }
+
+  function renderGaleria(contId, items) {
+    var cont = document.getElementById(contId);
+    if (!cont) return;
+    cont.innerHTML = productos.map(function (p) {
+      var linea = items.find(function (it) { return it.productoId === p.id; });
+      var cantidad = linea ? linea.cantidad : 0;
+      var quedan = p.stock - cantidad;
+      var agotado = quedan <= 0;
+      return '<div class="tarjeta-producto' + (agotado ? ' agotado' : '') + (cantidad > 0 ? ' en-carrito' : '') + '" data-id="' + p.id + '">' +
+        (cantidad > 0 ? '<span class="cant-producto">' + cantidad + '</span>' : '') +
+        '<span class="icono-producto">' + p.icono + '</span>' +
+        '<span class="nombre-producto">' + escapeHtml(p.nombre) + '</span>' +
+        '<span class="precio-producto">' + formatoMoneda(p.precio) + '</span>' +
+        '<span class="stock-producto">' + (agotado ? 'Agotado' : 'Quedan ' + quedan) + '</span>' +
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call(cont.querySelectorAll('.tarjeta-producto:not(.agotado)'), function (el) {
+      el.onclick = function () { agregarProducto(Number(el.dataset.id)); };
+    });
+  }
+
+  function renderPedido(listaId, items) {
+    var cont = document.getElementById(listaId);
+    var conCantidad = items.filter(function (it) { return it.cantidad > 0; });
+    cont.innerHTML = conCantidad.length === 0
+      ? '<p class="texto-vacio">Toca un producto de arriba para agregarlo.</p>'
+      : conCantidad.map(function (it) {
+        var p = producto(it.productoId);
+        if (!p) return '';
+        return '<div class="fila-item">' +
+          '<div class="fila-item-info">' +
+          '<span class="fila-item-nombre">' + escapeHtml(p.nombre) + '</span>' +
+          '<span class="fila-item-precio-unit">' + formatoMoneda(p.precio) + ' c/u</span>' +
+          '</div>' +
+          '<div class="fila-item-controles">' +
+          '<button class="btn-stepper" data-id="' + p.id + '" data-delta="-1">−</button>' +
+          '<span class="cant-stepper">' + it.cantidad + '</span>' +
+          '<button class="btn-stepper" data-id="' + p.id + '" data-delta="1">+</button>' +
+          '<span class="fila-item-monto">' + formatoMoneda(p.precio * it.cantidad) + '</span>' +
+          '</div></div>';
+      }).join('');
+    Array.prototype.forEach.call(cont.querySelectorAll('.btn-stepper'), function (btn) {
+      btn.onclick = function () { cambiarCantidad(Number(btn.dataset.id), Number(btn.dataset.delta)); };
+    });
+  }
+
+  function agregarProducto(productoId) {
+    var p = producto(productoId);
+    if (!p) return;
+    var items = itemsActuales();
+    var linea = items.find(function (it) { return it.productoId === productoId; });
+    var cantidadActual = linea ? linea.cantidad : 0;
+    if (cantidadActual >= p.stock) return;
+    if (linea) linea.cantidad++; else items.push({ productoId: productoId, cantidad: 1 });
+    if (mesaAbiertaNumero !== null) guardarItemsMesaEnServidor();
+    renderPanelVenta();
+  }
+
+  function cambiarCantidad(productoId, delta) {
+    var items = itemsActuales();
+    var linea = items.find(function (it) { return it.productoId === productoId; });
+    if (!linea) return;
+    var p = producto(productoId);
+    var nueva = linea.cantidad + delta;
+    if (delta > 0 && p && nueva > p.stock) return;
+    linea.cantidad = nueva;
+    if (linea.cantidad <= 0) { items.splice(items.indexOf(linea), 1); }
+    if (mesaAbiertaNumero !== null) guardarItemsMesaEnServidor();
+    renderPanelVenta();
+  }
+
+  function contarItems(items) { return (items || []).reduce(function (s, it) { return s + it.cantidad; }, 0); }
+
+  function renderPanelVenta() {
+    if (mesaAbiertaNumero !== null) {
+      renderGaleria('galeria-mesa', itemsMesaAbierta);
+      renderPedido('lista-items-mesa', itemsMesaAbierta);
+      var sub = subtotalItemsLocal(itemsMesaAbierta);
+      document.getElementById('detalle-total-mesa').textContent = formatoMoneda(sub);
+      document.getElementById('btn-cobrar-mesa').disabled = sub <= 0;
+      document.getElementById('fab-mesa-badge').textContent = contarItems(itemsMesaAbierta);
+      document.getElementById('fab-mesa').classList.toggle('fab-deshabilitado', contarItems(itemsMesaAbierta) === 0);
+    } else if (carritoPaso !== null) {
+      renderGaleria('galeria-paso', carritoPaso);
+      renderPedido('lista-items-paso', carritoPaso);
+      var subP = subtotalItemsLocal(carritoPaso);
+      document.getElementById('detalle-total-paso').textContent = formatoMoneda(subP);
+      document.getElementById('btn-registrar-paso').disabled = subP <= 0;
+      document.getElementById('fab-paso-badge').textContent = contarItems(carritoPaso);
+      document.getElementById('fab-paso').classList.toggle('fab-deshabilitado', contarItems(carritoPaso) === 0);
+    }
+  }
+
+  // ---------- cobrar ----------
+  document.getElementById('btn-cobrar-mesa').onclick = function () { registrarVenta('mesa', mesaAbiertaNumero, itemsMesaAbierta); };
+  document.getElementById('btn-registrar-paso').onclick = function () { registrarVenta('paso', null, carritoPaso); };
+
+  function registrarVenta(tipo, mesaNumero, items) {
+    var itemsValidos = (items || []).filter(function (it) { return it.cantidad > 0; })
+      .map(function (it) { return { producto_id: it.productoId, cantidad: it.cantidad }; });
+    if (itemsValidos.length === 0) return;
+    var boton = tipo === 'mesa' ? document.getElementById('btn-cobrar-mesa') : document.getElementById('btn-registrar-paso');
+    boton.disabled = true;
+    var esperarGuardado = tipo === 'mesa' ? promesaGuardadoMesa : Promise.resolve();
+    esperarGuardado.then(function () {
+      return db.rpc('ramada_registrar_venta', {
+        p_tipo: tipo, p_mesa_numero: mesaNumero, p_items: itemsValidos,
+        p_cajero_id: sesion.id, p_cajero_nombre: sesion.nombre
+      });
+    }).then(function (res) {
+      boton.disabled = false;
+      if (res.error) { alert('No se pudo registrar la venta: ' + res.error.message); return; }
+      ultimaVenta = res.data;
+      if (tipo === 'mesa') { cerrarPanelMesa(); document.getElementById('panel-mesa-fondo').hidden = true; }
+      else { carritoPaso = null; document.getElementById('panel-paso-fondo').hidden = true; }
+      cargarProductos();
+      mostrarExito(ultimaVenta);
+    }).catch(function (err) {
+      boton.disabled = false;
+      alert('No se pudo conectar para registrar la venta.');
+    });
+  }
+
+  function mostrarExito(venta) {
+    document.getElementById('monto-exito').textContent = formatoMoneda(venta.monto);
+    document.getElementById('panel-exito-fondo').hidden = false;
+  }
+  document.getElementById('btn-cerrar-exito').onclick = function () { document.getElementById('panel-exito-fondo').hidden = true; };
+  document.getElementById('btn-imprimir-recibo').onclick = function () { prepararRecibo(ultimaVenta); window.print(); };
+  document.getElementById('btn-imprimir-rawbt').onclick = function () { imprimirConRawBT(ultimaVenta); };
+
+  function prepararRecibo(venta) {
+    if (!venta) return;
+    var lineasHtml = venta.detalle.map(function (it) {
+      return '<div class="linea-recibo"><span>' + it.cantidad + 'x ' + escapeHtml(it.nombre) + '</span><span>' + formatoMoneda(it.precio_unit * it.cantidad) + '</span></div>';
+    }).join('');
+    document.getElementById('recibo-lineas').innerHTML = lineasHtml;
+    document.getElementById('recibo-total').textContent = formatoMoneda(venta.monto);
+    var tipoTexto = venta.tipo === 'mesa' ? ('Mesa ' + venta.mesa_numero) : 'Al paso';
+    document.getElementById('recibo-pie').innerHTML = tipoTexto + '<br>' + horaAhora(venta.creado_en) + ' · ' + escapeHtml(venta.cajero_nombre || '');
+  }
+
+  // ---------- Impresión directa a impresora térmica (RawBT, Android) ----------
+  // Mismo mecanismo que usa COMANDA: le pasa el texto formateado (con códigos ESC/POS
+  // para negrita y tamaño de fuente) a la app RawBT vía un intent de Android.
+  function construirTextoReciboTermico(venta) {
+    var ANCHO = 32;
+    var centrar = function (linea) {
+      var relleno = Math.max(0, Math.floor((ANCHO - linea.length) / 2));
+      return ' '.repeat(relleno) + linea;
+    };
+    var fila = function (izquierda, derecha) {
+      var disponible = ANCHO - derecha.length;
+      if (izquierda.length <= disponible - 1) return izquierda.padEnd(disponible) + derecha + '\n';
+      return izquierda + '\n' + derecha.padStart(ANCHO) + '\n';
+    };
+    var separador = '-'.repeat(ANCHO) + '\n';
+    var BOLD_ON = '\x1B\x45\x01', BOLD_OFF = '\x1B\x45\x00';
+    var FUENTE_B = '\x1B\x4D\x01', FUENTE_A = '\x1B\x4D\x00';
+
+    var contexto = venta.tipo === 'mesa' ? ('MESA ' + venta.mesa_numero) : 'AL PASO';
+    var fechaObj = new Date(venta.creado_en);
+    var fecha = fechaObj.toLocaleDateString('es-CL');
+    var hora = fechaObj.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+    var t = BOLD_ON + centrar('CAJA RAMADA') + BOLD_OFF + '\n';
+    t += FUENTE_B + centrar('Fonda "El Bar de la Luz y El Gamu"') + '\n';
+    t += centrar(contexto) + FUENTE_A + '\n';
+    t += separador;
+    t += FUENTE_B + 'Recibo N.° ' + venta.id + '\n';
+    t += fecha + ' · ' + hora + ' · ' + (venta.cajero_nombre || '') + FUENTE_A + '\n';
+    t += separador;
+    var MAX_NOMBRE = 18;
+    venta.detalle.forEach(function (item) {
+      var nombreCorto = item.nombre.length > MAX_NOMBRE ? item.nombre.slice(0, MAX_NOMBRE - 1) + '…' : item.nombre;
+      var cantidadPrecio = item.cantidad + ' x ' + item.precio_unit.toLocaleString('es-CL');
+      t += fila(nombreCorto, cantidadPrecio);
+    });
+    t += separador;
+    t += BOLD_ON + fila('TOTAL $', venta.monto.toLocaleString('es-CL')) + BOLD_OFF;
+    t += separador;
+    t += centrar('¡Gracias por tu visita!') + '\n';
+    t += FUENTE_B + centrar('IG: @bardelaluzyelgamu') + FUENTE_A + '\n';
+    return t;
+  }
+
+  function imprimirConRawBT(venta) {
+    if (!venta) return;
+    var texto = construirTextoReciboTermico(venta);
+    var textoCodificado = encodeURI(texto);
+    window.location.href = 'intent:' + textoCodificado + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+  }
+
+  // ---------- métricas (solo admin) ----------
+  function esHoy(fechaIso) {
+    return new Date(fechaIso).toDateString() === new Date().toDateString();
+  }
+  function fechaHora(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' }) + ' ' + horaAhora(iso);
+  }
+
+  function cargarMetricas() {
+    return db.from('ramada_ventas').select('*').order('creado_en', { ascending: false }).then(function (res) {
+      if (res.error) { console.error(res.error); return; }
+      var ventas = res.data || [];
+      var ventasHoy = ventas.filter(function (v) { return esHoy(v.creado_en); });
+
+      var totalMonto = 0, totalUtilidad = 0;
+      var totalHoy = 0, utilidadHoy = 0;
+      var ranking = {};
+      ventas.forEach(function (v) {
+        totalMonto += v.monto; totalUtilidad += v.utilidad;
+        (v.detalle || []).forEach(function (it) {
+          if (!ranking[it.nombre]) ranking[it.nombre] = { nombre: it.nombre, icono: it.icono || '🍽️', cantidad: 0, monto: 0 };
+          ranking[it.nombre].cantidad += it.cantidad;
+          ranking[it.nombre].monto += it.precio_unit * it.cantidad;
+        });
+      });
+      ventasHoy.forEach(function (v) { totalHoy += v.monto; utilidadHoy += v.utilidad; });
+
+      document.getElementById('valor-total').textContent = formatoMoneda(totalMonto);
+      document.getElementById('desglose-total').innerHTML = (ventas.length === 0 ? 'Sin ventas todavía' : (ventas.length + (ventas.length === 1 ? ' venta' : ' ventas'))) + '<br>Utilidad: <b>' + formatoMoneda(totalUtilidad) + '</b>';
+
+      document.getElementById('valor-hoy').textContent = formatoMoneda(totalHoy);
+      document.getElementById('desglose-hoy').innerHTML = (ventasHoy.length === 0 ? 'Sin ventas hoy' : (ventasHoy.length + (ventasHoy.length === 1 ? ' venta' : ' ventas'))) + '<br>Utilidad: <b>' + formatoMoneda(utilidadHoy) + '</b>';
+
+      var listaRanking = Object.values(ranking).sort(function (a, b) { return b.monto - a.monto; });
+      var contRanking = document.getElementById('lista-ranking');
+      contRanking.innerHTML = listaRanking.length === 0
+        ? '<p class="texto-vacio">Todavía no hay ventas.</p>'
+        : listaRanking.map(function (r) {
+          return '<div class="fila-ranking"><span class="icono-producto">' + r.icono + '</span><span class="nombre">' + escapeHtml(r.nombre) + '<br><span class="cant">' + r.cantidad + ' vendidos</span></span><span class="monto">' + formatoMoneda(r.monto) + '</span></div>';
+        }).join('');
+
+      var contHist = document.getElementById('lista-historial');
+      contHist.innerHTML = ventas.length === 0
+        ? '<p class="texto-vacio">Todavía no hay ventas registradas.</p>'
+        : ventas.map(function (v) {
+          var etiqueta = (v.tipo === 'mesa' ? ('Mesa ' + v.mesa_numero) : 'Al paso') + ' — ' + (v.detalle || []).map(function (it) { return it.cantidad + 'x ' + it.nombre; }).join(', ');
+          return '<div class="historial-item"><span><span class="historial-etiqueta">' + escapeHtml(etiqueta) + '</span><br><span class="historial-hora">' + fechaHora(v.creado_en) + ' · ' + escapeHtml(v.cajero_nombre || '') + '</span></span><span class="historial-monto">' + formatoMoneda(v.monto) + '</span></div>';
+        }).join('');
+    });
+  }
+  document.getElementById('btn-refrescar-metricas').onclick = cargarMetricas;
+
+  // ---------- cierre del evento (solo admin) ----------
+  function cargarCierre() {
+    renderListaGastos();
+    Promise.all([
+      db.from('ramada_ventas').select('monto,costo,utilidad'),
+      db.from('ramada_gastos').select('*').order('creado_en', { ascending: false }),
+      db.from('ramada_productos').select('*').eq('activo', true)
+    ]).then(function (resultados) {
+      var ventasRes = resultados[0], gastosRes = resultados[1], productosRes = resultados[2];
+      if (ventasRes.error || gastosRes.error || productosRes.error) { console.error(ventasRes.error || gastosRes.error || productosRes.error); return; }
+
+      var ventas = ventasRes.data || [];
+      var gastos = gastosRes.data || [];
+      var listaProductos = productosRes.data || [];
+
+      var totalVentas = 0, totalCosto = 0;
+      ventas.forEach(function (v) { totalVentas += v.monto; totalCosto += v.costo; });
+      var utilidadBruta = totalVentas - totalCosto;
+      var totalGastos = gastos.reduce(function (s, g) { return s + g.monto; }, 0);
+      var utilidadNeta = utilidadBruta - totalGastos;
+
+      document.getElementById('estado-resultados').innerHTML =
+        '<div class="fila-cierre"><span>Ventas totales</span><span class="fila-cierre-monto">' + formatoMoneda(totalVentas) + '</span></div>' +
+        '<div class="fila-cierre"><span>Costo de productos vendidos</span><span class="fila-cierre-monto">−' + formatoMoneda(totalCosto) + '</span></div>' +
+        '<div class="fila-cierre"><span><b>Utilidad bruta</b></span><span class="fila-cierre-monto">' + formatoMoneda(utilidadBruta) + '</span></div>' +
+        '<div class="fila-cierre"><span>Gastos del evento</span><span class="fila-cierre-monto">−' + formatoMoneda(totalGastos) + '</span></div>' +
+        '<div class="fila-cierre fila-resultado-final"><span><b>Utilidad neta</b></span><span class="fila-cierre-monto">' + formatoMoneda(utilidadNeta) + '</span></div>';
+
+      var productosConStock = listaProductos.filter(function (p) { return p.stock > 0; });
+      var valorInventario = productosConStock.reduce(function (s, p) { return s + p.stock * p.costo; }, 0);
+      document.getElementById('inventario-restante').innerHTML =
+        (productosConStock.length === 0
+          ? '<p class="texto-vacio">No queda stock sin vender.</p>'
+          : productosConStock.map(function (p) {
+            return '<div class="fila-cierre"><span>' + p.icono + ' ' + escapeHtml(p.nombre) + '<br><span class="fila-cierre-info">' + p.stock + ' unid. x ' + formatoMoneda(p.costo) + ' costo</span></span><span class="fila-cierre-monto">' + formatoMoneda(p.stock * p.costo) + '</span></div>';
+          }).join('')) +
+        '<div class="fila-cierre fila-resultado-final"><span><b>Valor total inventario</b></span><span class="fila-cierre-monto">' + formatoMoneda(valorInventario) + '</span></div>';
+
+      document.getElementById('balance-general').innerHTML =
+        '<div class="fila-cierre"><span>Ingresos (ventas)</span><span class="fila-cierre-monto">' + formatoMoneda(totalVentas) + '</span></div>' +
+        '<div class="fila-cierre"><span>Egresos (costo + gastos)</span><span class="fila-cierre-monto">−' + formatoMoneda(totalCosto + totalGastos) + '</span></div>' +
+        '<div class="fila-cierre fila-resultado-final"><span><b>Utilidad neta</b></span><span class="fila-cierre-monto">' + formatoMoneda(utilidadNeta) + '</span></div>' +
+        '<div class="fila-cierre"><span>+ Inventario sin vender (activo)</span><span class="fila-cierre-monto">' + formatoMoneda(valorInventario) + '</span></div>';
+    });
+  }
+
+  function renderListaGastos() {
+    db.from('ramada_gastos').select('*').order('creado_en', { ascending: false }).then(function (res) {
+      if (res.error) { console.error(res.error); return; }
+      var gastos = res.data || [];
+      var cont = document.getElementById('lista-gastos');
+      cont.innerHTML = gastos.length === 0
+        ? '<p class="texto-vacio">Todavía no hay gastos cargados.</p>'
+        : gastos.map(function (g) {
+          return '<div class="fila-cierre"><span>' + escapeHtml(g.descripcion) + '<br><span class="fila-cierre-info">' + fechaHora(g.creado_en) + '</span></span>' +
+            '<span style="display:flex;align-items:center;gap:8px"><span class="fila-cierre-monto">' + formatoMoneda(g.monto) + '</span><button class="btn-icono-admin" data-borrar-gasto="' + g.id + '">🗑️</button></span></div>';
+        }).join('');
+      Array.prototype.forEach.call(cont.querySelectorAll('[data-borrar-gasto]'), function (btn) {
+        btn.onclick = function () { borrarGasto(Number(btn.dataset.borrarGasto)); };
+      });
+    });
+  }
+
+  document.getElementById('btn-guardar-gasto').onclick = function () {
+    var descripcion = document.getElementById('campo-gasto-descripcion').value.trim();
+    var monto = Number(document.getElementById('campo-gasto-monto').value) || 0;
+    if (!descripcion || monto <= 0) return;
+    db.from('ramada_gastos').insert({ descripcion: descripcion, monto: monto, creado_por: sesion.nombre }).then(function (res) {
+      if (res.error) { alert('No se pudo guardar el gasto.'); return; }
+      document.getElementById('campo-gasto-descripcion').value = '';
+      document.getElementById('campo-gasto-monto').value = '';
+      cargarCierre();
+    });
+  };
+
+  function borrarGasto(id) {
+    if (!confirm('¿Eliminar este gasto?')) return;
+    db.from('ramada_gastos').delete().eq('id', id).then(function (res) {
+      if (res.error) { alert('No se pudo eliminar.'); return; }
+      cargarCierre();
+    });
+  }
+
+  // ---------- dispositivos (solo propietario) ----------
+  var etiquetasRol = { admin: 'Admin', cajero: 'Cajero', propietario: 'Dueño' };
+
+  function pedirPinPropietario(mensaje) {
+    return prompt(mensaje || 'Ingresa tu PIN de dueño para confirmar:');
+  }
+
+  function cargarDispositivos() {
+    var pin = sessionStorage.getItem('ramada_pin_propietario');
+    if (!pin) { pin = pedirPinPropietario('Ingresa tu PIN de dueño para ver los dispositivos:'); }
+    if (!pin) return;
+    db.rpc('ramada_listar_dispositivos', { p_pin: pin }).then(function (res) {
+      if (res.error) { alert('PIN incorrecto.'); return; }
+      sessionStorage.setItem('ramada_pin_propietario', pin);
+      renderDispositivos(res.data);
+    });
+  }
+
+  function renderDispositivos(datos) {
+    var habilitada = datos.habilitada;
+    document.getElementById('interruptor-app-estado').textContent = habilitada ? 'Acceso activado' : 'Acceso desactivado';
+    document.getElementById('interruptor-app-detalle').textContent = habilitada
+      ? 'El admin y el cajero pueden entrar con normalidad.'
+      : 'Nadie más que tú puede entrar mientras esté así.';
+    var btn = document.getElementById('btn-interruptor-app');
+    btn.textContent = habilitada ? 'Desactivar' : 'Activar';
+    btn.classList.toggle('encender', !habilitada);
+
+    var cont = document.getElementById('lista-dispositivos');
+    cont.innerHTML = (datos.dispositivos || []).map(function (d) {
+      var estado = d.activado
+        ? '<span class="fila-dispositivo-nombre">' + escapeHtml(d.device_nombre || 'Dispositivo') + '</span>'
+        : '<span class="fila-dispositivo-vacio">Sin activar</span>';
+      var botonLiberar = d.activado ? '<button class="btn-icono-admin" data-liberar-dispositivo="' + d.id + '">🔓</button>' : '';
+      return '<div class="fila-dispositivo"><div><div class="fila-dispositivo-rol">' + (etiquetasRol[d.rol] || d.rol) + '</div>' + estado + '</div>' + botonLiberar + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-liberar-dispositivo]'), function (btn) {
+      btn.onclick = function () { liberarDispositivoRemoto(btn.dataset.liberarDispositivo); };
+    });
+  }
+
+  function liberarDispositivoRemoto(perfilId) {
+    if (!confirm('¿Liberar este dispositivo? Quien lo tenga tendrá que volver a activar el acceso ahí (o en otro teléfono).')) return;
+    var pin = sessionStorage.getItem('ramada_pin_propietario');
+    db.rpc('ramada_liberar_dispositivo_admin', { p_pin_propietario: pin, p_perfil_id: perfilId }).then(function (res) {
+      if (res.error) { alert('No se pudo liberar.'); return; }
+      cargarDispositivos();
+    });
+  }
+
+  document.getElementById('btn-interruptor-app').onclick = function () {
+    var pin = sessionStorage.getItem('ramada_pin_propietario');
+    var activarAhora = document.getElementById('btn-interruptor-app').classList.contains('encender');
+    var mensaje = activarAhora ? '¿Reactivar el acceso para todos?' : '¿Desactivar el acceso? Nadie más que tú podrá entrar hasta que lo reactives.';
+    if (!confirm(mensaje)) return;
+    db.rpc('ramada_alternar_app', { p_pin: pin, p_habilitada: activarAhora }).then(function (res) {
+      if (res.error) { alert('No se pudo cambiar el estado.'); return; }
+      cargarDispositivos();
+    });
+  };
+
+  // ---------- productos: administración (solo admin) ----------
+  function cargarProductosAdmin() { cargarProductos().then(renderProductosAdmin); }
+
+  function renderProductosAdmin() {
+    var cont = document.getElementById('lista-productos-admin');
+    cont.innerHTML = productos.map(function (p) {
+      var utilidad = p.precio - p.costo;
+      return '<div class="fila-producto-admin">' +
+        '<span class="icono-producto">' + p.icono + '</span>' +
+        '<div class="info-producto-admin"><strong>' + escapeHtml(p.nombre) + '</strong>' +
+        '<span>Costo ' + formatoMoneda(p.costo) + ' · Venta ' + formatoMoneda(p.precio) + ' · Utilidad ' + formatoMoneda(utilidad) + ' · Stock ' + p.stock + '</span></div>' +
+        '<div class="acciones-producto-admin">' +
+        '<button class="btn-icono-admin" data-reponer="' + p.id + '" title="Reponer stock">📦</button>' +
+        '<button class="btn-icono-admin" data-editar="' + p.id + '">✏️</button>' +
+        '<button class="btn-icono-admin" data-borrar="' + p.id + '">🗑️</button>' +
+        '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-reponer]'), function (btn) { btn.onclick = function () { reponerStock(Number(btn.dataset.reponer)); }; });
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-editar]'), function (btn) { btn.onclick = function () { editarProducto(Number(btn.dataset.editar)); }; });
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-borrar]'), function (btn) { btn.onclick = function () { borrarProducto(Number(btn.dataset.borrar)); }; });
+  }
+
+  function reponerStock(id) {
+    var p = producto(id);
+    if (!p) return;
+    var texto = prompt('¿Cuántas unidades de "' + p.nombre + '" vas a reponer? (Stock actual: ' + p.stock + ')');
+    if (texto === null) return;
+    var cantidad = Math.floor(Number(texto));
+    if (!cantidad || cantidad <= 0) { alert('Ingresa un número mayor a 0.'); return; }
+    var nuevoStock = p.stock + cantidad;
+    db.from('ramada_productos').update({ stock: nuevoStock, stock_inicial: p.stock_inicial + cantidad }).eq('id', id).then(function (res) {
+      if (res.error) { alert('No se pudo reponer el stock.'); return; }
+      cargarProductosAdmin();
+    });
+  }
+
+  function resetFormProducto() {
+    document.getElementById('campo-p-icono').value = '';
+    document.getElementById('campo-p-nombre').value = '';
+    document.getElementById('campo-p-costo').value = '';
+    document.getElementById('campo-p-precio').value = '';
+    document.getElementById('campo-p-stock').value = '';
+    document.getElementById('titulo-form-producto').textContent = 'Nuevo producto';
+    document.getElementById('btn-guardar-producto').textContent = '+ Agregar producto';
+    document.getElementById('btn-cancelar-producto').hidden = true;
+    productoEditandoId = null;
+  }
+
+  function editarProducto(id) {
+    var p = producto(id);
+    if (!p) return;
+    productoEditandoId = id;
+    document.getElementById('campo-p-icono').value = p.icono;
+    document.getElementById('campo-p-nombre').value = p.nombre;
+    document.getElementById('campo-p-costo').value = p.costo;
+    document.getElementById('campo-p-precio').value = p.precio;
+    document.getElementById('campo-p-stock').value = p.stock;
+    document.getElementById('titulo-form-producto').textContent = 'Editando: ' + p.nombre;
+    document.getElementById('btn-guardar-producto').textContent = '💾 Guardar cambios';
+    document.getElementById('btn-cancelar-producto').hidden = false;
+    document.getElementById('campo-p-nombre').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function borrarProducto(id) {
+    var p = producto(id);
+    if (!p) return;
+    if (!confirm('¿Eliminar "' + p.nombre + '" del catálogo?')) return;
+    db.from('ramada_productos').update({ activo: false }).eq('id', id).then(function (res) {
+      if (res.error) { alert('No se pudo eliminar.'); return; }
+      cargarProductosAdmin();
+      if (productoEditandoId === id) resetFormProducto();
+    });
+  }
+
+  document.getElementById('btn-cancelar-producto').onclick = resetFormProducto;
+
+  document.getElementById('btn-guardar-producto').onclick = function () {
+    var icono = document.getElementById('campo-p-icono').value.trim() || '🍽️';
+    var nombre = document.getElementById('campo-p-nombre').value.trim();
+    var costo = Number(document.getElementById('campo-p-costo').value) || 0;
+    var precio = Number(document.getElementById('campo-p-precio').value) || 0;
+    var stock = Number(document.getElementById('campo-p-stock').value) || 0;
+    if (!nombre) { document.getElementById('campo-p-nombre').focus(); return; }
+    var payload = { icono: icono, nombre: nombre, costo: costo, precio: precio, stock: stock, stock_inicial: stock };
+    var query = productoEditandoId !== null
+      ? db.from('ramada_productos').update(payload).eq('id', productoEditandoId)
+      : db.from('ramada_productos').insert(payload);
+    query.then(function (res) {
+      if (res.error) { alert('No se pudo guardar el producto.'); return; }
+      resetFormProducto();
+      cargarProductosAdmin();
+    });
+  };
+
+  // ---------- acciones de menú admin ----------
+  function liberarDispositivo() {
+    var pin = prompt('Ingresa tu PIN para liberar este dispositivo:');
+    if (!pin) return;
+    db.rpc('ramada_liberar_dispositivo', { p_pin: pin }).then(function (res) {
+      if (res.error) { alert('PIN incorrecto.'); return; }
+      alert('Dispositivo liberado. Ya se puede activar ese mismo acceso en otro aparato.');
+    });
+  }
+
+  function reiniciarDia() {
+    if (!confirm('¿Liberar todas las mesas? Se vacían los pedidos abiertos para empezar el día. Las ventas ya registradas y el stock no se tocan.')) return;
+    db.rpc('ramada_reiniciar_dia', {}).then(function (res) {
+      if (res.error) { alert('No se pudo liberar las mesas.'); return; }
+      if (vistaActual === 'vender') cargarMesas();
+    });
+  }
+
+  iniciar();
+})();
+</script>
+
+</body></html>
