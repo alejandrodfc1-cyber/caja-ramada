@@ -1187,8 +1187,24 @@
     return d.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' }) + ' ' + horaAhora(iso);
   }
 
+  // El servidor entrega como mucho 1000 filas por consulta: las ventas se piden por tramos
+  // hasta que llega uno vacío. Se devuelven de la más nueva a la más antigua.
+  function traerTodasLasVentas(columnas) {
+    var acumuladas = [];
+    function pedirDesde(desde) {
+      return db.from('ramada_ventas').select(columnas).order('id', { ascending: true }).range(desde, desde + 999)
+        .then(function (res) {
+          if (res.error) return res;
+          if (!res.data || res.data.length === 0) return { data: acumuladas.reverse(), error: null };
+          acumuladas = acumuladas.concat(res.data);
+          return pedirDesde(desde + res.data.length);
+        });
+    }
+    return pedirDesde(0);
+  }
+
   function cargarMetricas() {
-    return db.from('ramada_ventas').select('*').order('creado_en', { ascending: false }).then(function (res) {
+    return traerTodasLasVentas('*').then(function (res) {
       if (res.error) { console.error(res.error); return; }
       var ventas = res.data || [];
       var ventasHoy = ventas.filter(function (v) { return esHoy(v.creado_en); });
@@ -1235,7 +1251,7 @@
   function cargarCierre() {
     renderListaGastos();
     Promise.all([
-      db.from('ramada_ventas').select('monto,costo,utilidad'),
+      traerTodasLasVentas('monto,costo,utilidad'),
       db.from('ramada_gastos').select('*').order('creado_en', { ascending: false }),
       db.from('ramada_productos').select('*').eq('activo', true)
     ]).then(function (resultados) {
